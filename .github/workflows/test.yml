@@ -1,0 +1,54 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest numpy pillow && pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pytest -q tests
+  comfyui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: pack
+      - uses: actions/checkout@v4
+        with:
+          repository: Comfy-Org/ComfyUI
+          ref: v0.50.0
+          path: ComfyUI
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -r ComfyUI/requirements.txt playwright
+          playwright install --with-deps chromium
+      - name: Install the nodes, pointed at a stand-in API
+        run: |
+          cp -r pack ComfyUI/custom_nodes/automatio
+          sed -i 's#^BASE_URL = .*#BASE_URL = "http://127.0.0.1:9000/api/v1"#' ComfyUI/custom_nodes/automatio/automatio_client.py
+          python pack/tests/fake_api.py &
+      - name: Start ComfyUI
+        env:
+          AUTOMATIO_API_KEY: not-a-real-key
+        run: |
+          cd ComfyUI
+          python main.py --cpu > ../comfyui.log 2>&1 &
+          for i in $(seq 120); do curl -sf http://127.0.0.1:8188/system_stats > /dev/null && exit 0; sleep 1; done
+          cat ../comfyui.log; exit 1
+      - run: python pack/tests/in_comfyui.py
+      - if: always()
+        run: tail -60 comfyui.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comfyui
+          path: comfyui.png

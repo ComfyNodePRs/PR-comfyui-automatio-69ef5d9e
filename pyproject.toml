@@ -1,0 +1,17 @@
+[project]
+name = "automatio"
+description = "Run an AI agent task, search the web, read a page or take a page's screenshot as an image, inside a ComfyUI workflow."
+version = "1.0.0"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/automatio-co/comfyui-automatio"
+Documentation = "https://automatio.ai/docs/integrations"
+"Bug Tracker" = "https://github.com/automatio-co/comfyui-automatio/issues"
+
+[tool.comfy]
+PublisherId = "automatio"
+DisplayName = "Automatio"
+Icon = "https://raw.githubusercontent.com/automatio-co/comfyui-automatio/main/icon.png"
