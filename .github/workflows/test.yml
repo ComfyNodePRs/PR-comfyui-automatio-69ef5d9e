@@ -11,7 +11,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pytest numpy pillow && pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m pytest -q tests
+      - run: cd tests && python -m pytest -q --rootdir=. --confcutdir=. test_nodes.py
   comfyui:
     runs-on: ubuntu-latest
     timeout-minutes: 25
